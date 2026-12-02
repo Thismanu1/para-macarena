@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Macarena · Diciembre</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff5f3;--card:#ffe3de;--card2:#ffd0c8;--ink:#4a1d24;--soft:#8a4b53;--accent:#c4344d;--gold:#d99a2b;--lock:#eadbd8;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--bg:#1d0f13;--card:#3a1b23;--card2:#4d2430;--ink:#ffe9e6;--soft:#e2aab0;--accent:#ff7b92;--gold:#f2c15c;--lock:#2a1a1e}
+}
+:root[data-theme="dark"]{--bg:#1d0f13;--card:#3a1b23;--card2:#4d2430;--ink:#ffe9e6;--soft:#e2aab0;--accent:#ff7b92;--gold:#f2c15c;--lock:#2a1a1e}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Fraunces,Georgia,serif;min-height:100vh}
+header{text-align:center;padding:36px 20px 12px}
+h1{font-weight:600;font-size:clamp(1.9rem,6vw,3rem);margin:0;color:var(--accent);cursor:pointer;user-select:none}
+header p{color:var(--soft);font-style:italic;margin:10px auto 0;max-width:30em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:14px;max-width:760px;margin:22px auto 40px;padding:0 18px}
+.box{aspect-ratio:1;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:600 1.5rem Fraunces,Georgia,serif;position:relative;cursor:pointer;transition:transform .15s;box-shadow:0 3px 0 var(--card2)}
+.box:hover:not(.locked){transform:translateY(-3px) rotate(-2deg)}
+.box::before{content:"";position:absolute;left:0;right:0;top:50%;height:8px;margin-top:-4px;background:var(--accent);opacity:.35}
+.box::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:8px;margin-left:-4px;background:var(--accent);opacity:.35}
+.box span{position:relative;z-index:1;background:var(--card);padding:2px 9px;border-radius:10px}
+.box.locked{background:var(--lock);color:var(--soft);cursor:not-allowed;box-shadow:none}
+.box.locked span{background:var(--lock)}
+.box.locked::before,.box.locked::after{opacity:.12}
+.box.today{outline:3px solid var(--gold);outline-offset:2px;animation:pulse 1.8s infinite}
+.box.opened span::after{content:" ♥";color:var(--accent);font-size:.8em}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.modal{position:fixed;inset:0;background:rgba(40,10,18,.6);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal.show{display:flex}
+.note{background:var(--bg);border-radius:22px;max-width:440px;width:100%;padding:34px 28px 26px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.7) rotate(-4deg);opacity:0}}
+.note small{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-size:.8rem}
+.note p{font-size:1.3rem;line-height:1.55;margin:16px 0 22px}
+.note button{border:0;background:var(--accent);color:#fff;font:600 1rem Fraunces,Georgia,serif;padding:10px 26px;border-radius:999px;cursor:pointer}
+footer{text-align:center;color:var(--soft);font-style:italic;padding:0 20px 36px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Para Macarena ♥</h1>
+  <p>Una caja para cada día de diciembre. Ábrela solo cuando llegue su día.</p>
+</header>
+<main class="grid" id="grid"></main>
+<footer>Con todo mi amor, para ti.</footer>
+<div class="modal" id="modal"><div class="note"><small id="nday"></small><p id="ntext"></p><button id="close">Gracias, mi amor</button></div></div>
+<script>
+const MSG=[
+"Hoy empieza diciembre y yo empiezo a contar los días contigo. Gracias por ser mi lugar favorito, Macarena.",
+"Tu risa es mi sonido preferido. Si hoy no la escuchaste, imagina que estoy haciéndote reír ahora mismo.",
+"Hay personas que iluminan una habitación. Tú iluminas mis días enteros.",
+"Me encanta cómo haces especiales hasta las cosas más simples.",
+"Hoy quiero recordarte que eres más fuerte de lo que crees, y que estoy muy orgulloso de ti.",
+"Contigo aprendí que el hogar no es un lugar, es una persona. Es tu abrazo.",
+"Tu mirada tiene un truco: me hace olvidar cualquier mal día.",
+"Si pudiera pedir un deseo esta Navidad, sería otro año más a tu lado.",
+"Gracias por tu paciencia, por tu ternura y por quedarte.",
+"Hoy toca premio: un abrazo largo, de esos que lo arreglan todo. Cobrable cuando quieras.",
+"Eres la mejor parte de mi día, todos los días.",
+"Me gusta quien soy cuando estoy contigo.",
+"Hay mil cosas que me enamoran de ti. Hoy me enamoró cómo cuidas a quienes quieres.",
+"Que este día te trate tan bien como mereces. O sea, muchísimo.",
+"Mitad de mes, y ya no imagino mis planes sin ti.",
+"Tu nombre suena a canción. Macarena, Macarena… y sonrío solo.",
+"Gracias por los momentos pequeños: un mensaje, un café, una mirada cómplice.",
+"Eres mi persona favorita para contarle todo, hasta lo que no tiene importancia.",
+"Si el amor tuviera forma, creo que tendría tu sonrisa.",
+"Hoy te regalo toda mi atención y mis ganas de escucharte.",
+"Me haces querer ser mejor sin pedírmelo. Solo siendo tú.",
+"Faltan pocos días para Navidad y mi mejor regalo ya lo tengo: tú.",
+"Eres valiente, dulce y brillante. Y cuando te ríes, todavía más.",
+"Nochebuena: no importa dónde estemos, mi corazón cena contigo.",
+"¡Feliz Navidad, mi amor! Que este día se llene de cariño y de cosas lindas. Te amo.",
+"Después de Navidad sigue la magia: cada día contigo lo es.",
+"Quiero vivir muchas aventuras contigo. Anota: tú eliges la próxima.",
+"Gracias por este año, por lo bueno y por lo difícil que superamos juntos.",
+"Lo que más deseo para el año que viene: salud, risas y más de nosotros.",
+"Casi termina el año, pero lo nuestro apenas está empezando.",
+"Último día del año: el mejor año fue el que te incluyó. Que el próximo empiece con un beso mío. Te amo, Macarena."
+];
+const YEAR=2026;
+let preview=false,taps=0,opened=[];
+try{opened=JSON.parse(localStorage.getItem("macarena-opened")||"[]")}catch(e){}
+function openDay(){
+  if(preview)return 31;
+  const t=new Date();
+  if(t<new Date(YEAR,11,1))return 0;
+  if(t.getFullYear()===YEAR)return t.getDate();
+  return 31;
+}
+function render(){
+  const g=document.getElementById("grid"),lim=openDay();g.innerHTML="";
+  const todayN=(new Date().getFullYear()===YEAR)?new Date().getDate():0;
+  MSG.forEach((m,i)=>{
+    const d=i+1,b=document.createElement("button");
+    b.className="box"+(d>lim?" locked":"")+(d===todayN&&!preview?" today":"")+(opened.includes(d)?" opened":"");
+    b.innerHTML="<span>"+d+"</span>";
+    b.setAttribute("aria-label","Día "+d);
+    b.onclick=()=>{
+      if(d>lim){b.animate([{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:250});return}
+      document.getElementById("nday").textContent="Diciembre · día "+d;
+      document.getElementById("ntext").textContent=m;
+      document.getElementById("modal").classList.add("show");
+      if(!opened.includes(d)){opened.push(d);try{localStorage.setItem("macarena-opened",JSON.stringify(opened))}catch(e){}}
+      b.classList.add("opened");b.classList.remove("today");
+    };
+    g.appendChild(b);
+  });
+}
+document.getElementById("close").onclick=()=>document.getElementById("modal").classList.remove("show");
+document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")e.target.classList.remove("show")};
+document.getElementById("title").onclick=()=>{if(++taps>=5){taps=0;preview=!preview;render()}};
+render();
+</script>
+</body>
+</html>
